@@ -1,0 +1,44 @@
+
+{% extends "base.html" %}
+
+{% block title %}Categories - Recipe Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb-nav">
+        <a href="{{ url_for('home.home') }}">Home</a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">Categories</span>
+    </nav>
+
+    <div class="page-header">
+        <h1>Recipe Categories</h1>
+    </div>
+
+    {% if categories %}
+    <div class="categories-grid">
+        {% for category in categories %}
+        <a href="{{ url_for('categories.category_detail', category_name=category.name) }}" class="category-card">
+            <div class="category-icon">🍽️</div>
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.recipes|length }} recipes</p>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-categories">
+        <div class="no-categories-content">
+            <span class="no-categories-icon">📂</span>
+            <h3>No categories yet</h3>
+            <p>Categories will appear here once recipes are added.</p>
+            <a href="{{ url_for('browse.browse') }}" class="btn btn-primary">Browse All Recipes</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="page-actions">
+        <a href="{{ url_for('home.home') }}" class="btn btn-secondary">Back to Home</a>
+        <a href="{{ url_for('browse.browse') }}" class="btn btn-primary">Browse All Recipes</a>
+    </div>
+</div>
+{% endblock %}

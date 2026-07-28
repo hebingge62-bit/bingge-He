@@ -1,0 +1,314 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ recipe.name }} - Recipe Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb-nav">
+        <a href="{{ url_for('home.home') }}">Home</a>
+        <span class="breadcrumb-separator">/</span>
+        <a href="{{ url_for('browse.browse') }}">Browse</a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">{{ recipe.name }}</span>
+    </nav>
+
+    <div class="recipe-detail">
+        <div class="recipe-header">
+            <div class="recipe-title-section">
+                <h1>{{ recipe.name }}</h1>
+                <p class="recipe-author">by {{ recipe.author.name }}</p>
+                {% if recipe.category %}
+                <span class="recipe-category-badge">{{ recipe.category.name }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Image Gallery Section -->
+        {% if recipe.images and recipe.images|length > 0 %}
+        <div class="recipe-images-section">
+            <h2>Recipe Images</h2>
+            <div class="recipe-images-gallery">
+                {% for image_url in recipe.images %}
+                    {% if image_url and image_url.strip() %}
+                    <div class="recipe-image-item">
+                        <img src="{{ image_url }}" alt="{{ recipe.name }} - Image {{ loop.index }}" class="recipe-gallery-image" onclick="openImageModal('{{ image_url }}', '{{ recipe.name }}')">
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="recipe-content">
+            <div class="recipe-main">
+                {% if recipe.description %}
+                <section class="recipe-description">
+                    <h2>Description</h2>
+                    <p>{{ recipe.description }}</p>
+                </section>
+                {% endif %}
+
+                <div class="recipe-details-grid">
+                    <div class="recipe-meta">
+                        <h3>Recipe Details</h3>
+                        <div class="meta-grid">
+                            <div class="meta-item">
+                                <span class="meta-label">Prep Time:</span>
+                                <span class="meta-value">{{ recipe.preparation_time }} min</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Cook Time:</span>
+                                <span class="meta-value">{{ recipe.cook_time }} min</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Total Time:</span>
+                                <span class="meta-value">{{ recipe.cook_time + recipe.preparation_time }} min</span>
+                            </div>
+                            {% if recipe.servings %}
+                            <div class="meta-item">
+                                <span class="meta-label">Servings:</span>
+                                <span class="meta-value">{{ recipe.servings }}</span>
+                            </div>
+                            {% endif %}
+                            {% if recipe.recipe_yield %}
+                            <div class="meta-item">
+                                <span class="meta-label">Yield:</span>
+                                <span class="meta-value">{{ recipe.recipe_yield }}</span>
+                            </div>
+                            {% endif %}
+                            {% if recipe.date %}
+                            <div class="meta-item">
+                                <span class="meta-label">Published:</span>
+                                <span class="meta-value">{{ recipe.date.strftime('%B %d, %Y') }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if recipe.nutrition %}
+                    <div class="nutrition-info">
+                        <h3>Nutrition Information</h3>
+
+                        <!-- Health Star Rating -->
+                        {% set health_stars = recipe.nutrition.calculate_health_stars() %}
+                        {% if health_stars is not none %}
+                        <div class="health-rating">
+                            <div class="health-stars">
+                                <span class="health-label">Health Rating:</span>
+                                <div class="stars">
+                                    {% for i in range(5) %}
+                                        {% if i < health_stars %}
+                                            <span class="star filled" style="color: {{ recipe.nutrition.get_health_rating_color() }}">★</span>
+                                        {% else %}
+                                            <span class="star">☆</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <span class="health-score">{{ health_stars }}/5</span>
+                                <span class="health-text">{{ recipe.nutrition.get_health_rating_text() }}</span>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="health-rating">
+                            <span class="health-unavailable">Health star rating unavailable</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="nutrition-grid">
+                            <div class="nutrition-item">
+                                <span class="nutrition-label">Calories:</span>
+                                <span class="nutrition-value">{{ recipe.nutrition.calories|round(0) }} cal</span>
+                            </div>
+                            <div class="nutrition-item">
+                                <span class="nutrition-label">Fat:</span>
+                                <span class="nutrition-value">{{ recipe.nutrition.fat }}g</span>
+                            </div>
+                            <div class="nutrition-item">
+                                <span class="nutrition-label">Carbohydrates:</span>
+                                <span class="nutrition-value">{{ recipe.nutrition.carbohydrates }}g</span>
+                            </div>
+                            <div class="nutrition-item">
+                                <span class="nutrition-label">Protein:</span>
+                                <span class="nutrition-value">{{ recipe.nutrition.protein }}g</span>
+                            </div>
+                            <div class="nutrition-item">
+                                <span class="nutrition-label">Fiber:</span>
+                                <span class="nutrition-value">{{ recipe.nutrition.fiber }}g</span>
+                            </div>
+                            <div class="nutrition-item">
+                                <span class="nutrition-label">Sugar:</span>
+                                <span class="nutrition-value">{{ recipe.nutrition.sugar }}g</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if recipe.ingredients %}
+                <section class="ingredients-section">
+                    <h2>Ingredients</h2>
+                    <div class="ingredients-list">
+                        {% for i in range(recipe.ingredients|length) %}
+                        <div class="ingredient-item">
+                            {% if recipe.ingredient_quantities and i < recipe.ingredient_quantities|length %}
+                            <span class="ingredient-quantity">{{ recipe.ingredient_quantities[i] }}</span>
+                            {% endif %}
+                            <span class="ingredient-name">{{ recipe.ingredients[i] }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if recipe.instructions %}
+                <section class="instructions-section">
+                    <h2>Instructions</h2>
+                    <div class="instructions-list">
+                        {% for instruction in recipe.instructions %}
+                        <div class="instruction-step">
+                            <span class="step-number">{{ loop.index }}</span>
+                            <p class="step-text">{{ instruction }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Reviews Section -->
+        <div class="reviews-section">
+            <h2>Reviews & Ratings</h2>
+
+            {% if reviews %}
+                <div class="reviews-summary">
+                    <div class="rating-summary">
+                        <span class="average-rating">{{ "%.1f"|format(recipe.rating or 0) }}</span>
+                        <div class="stars">
+                            {% for i in range(5) %}
+                                {% if i < (recipe.rating or 0) %}
+                                    <span class="star filled">★</span>
+                                {% else %}
+                                    <span class="star">☆</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="review-count">{{ reviews|length }} review(s)</span>
+                    </div>
+                </div>
+
+                <div class="reviews-list">
+                    {% for review in reviews %}
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="reviewer-info">
+                                <span class="reviewer-name">{{ review.user.username }}</span>
+                                <div class="review-rating">
+                                    {% for i in range(5) %}
+                                        {% if i < review.rating %}
+                                            <span class="star filled">★</span>
+                                        {% else %}
+                                            <span class="star">☆</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <span class="rating-value">{{ review.rating }}</span>
+                                </div>
+                            </div>
+                            <div class="review-date">{{ review.created_at.strftime('%B %d, %Y') }}</div>
+                        </div>
+                        <div class="review-comment">{{ review.comment }}</div>
+                        {% if current_user.is_authenticated and review.user == current_user %}
+                        <div class="review-actions">
+                            <a href="{{ url_for('review.edit_review', review_id=review.id) }}" class="btn btn-small btn-outline">Edit</a>
+                            <form method="POST" action="{{ url_for('review.delete_review', review_id=review.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-small btn-danger" onclick="return confirm('Are you sure you want to delete this review?')">Delete</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-reviews">
+                    <p>No reviews yet. Be the first to review this recipe!</p>
+                </div>
+            {% endif %}
+
+            {% if current_user.is_authenticated %}
+                {% set user_review = None %}
+                {% for review in recipe.reviews %}
+                    {% if review.user == current_user %}
+                        {% set user_review = review %}
+                    {% endif %}
+                {% endfor %}
+
+                {% if not user_review %}
+                <div class="add-review-section">
+                    <a href="{{ url_for('review.add_review', recipe_id=recipe.id) }}" class="btn btn-primary">Write a Review</a>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="login-prompt">
+                    <p>Please <a href="{{ url_for('auth.login') }}">login</a> to write a review.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="recipe-actions">
+            <a href="{{ back_url }}" class="btn btn-secondary">← Back</a>
+            {% if current_user.is_authenticated %}
+                {% if is_favourited %}
+                <form method="POST" action="{{ url_for('favorite.remove_favorite', recipe_id=recipe.id) }}" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">❤️ Remove from Favorites</button>
+                </form>
+                {% else %}
+                <form method="POST" action="{{ url_for('favorite.add_favorite', recipe_id=recipe.id) }}" style="display: inline;">
+                    <button type="submit" class="btn btn-outline">🤍 Add to Favorites</button>
+                </form>
+                {% endif %}
+            {% endif %}
+            <a href="{{ url_for('browse.browse') }}" class="btn btn-primary">Browse More Recipes</a>
+        </div>
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div id="imageModal" class="image-modal">
+    <span class="image-modal-close" onclick="closeImageModal()">&times;</span>
+    <img id="modalImage" class="image-modal-content">
+    <div id="modalCaption" class="image-modal-caption"></div>
+</div>
+
+<script>
+// Image modal functionality
+function openImageModal(imageUrl, recipeName) {
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImage');
+    const captionText = document.getElementById('modalCaption');
+
+    modal.style.display = "block";
+    modalImg.src = imageUrl;
+    captionText.innerHTML = recipeName;
+}
+
+function closeImageModal() {
+    document.getElementById('imageModal').style.display = "none";
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('imageModal');
+    if (event.target == modal) {
+        modal.style.display = "none";
+    }
+}
+
+// Close modal with ESC key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeImageModal();
+    }
+});
+</script>
+{% endblock %}

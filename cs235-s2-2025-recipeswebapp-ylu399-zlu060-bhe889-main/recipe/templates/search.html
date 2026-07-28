@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Search Recipes - Recipe Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb-nav">
+        <a href="{{ url_for('home.home') }}">Home</a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">Search Recipes</span>
+    </nav>
+
+    <div class="page-header">
+        <h1>Search Recipes</h1>
+        <p class="hero-subtitle">Find your perfect recipe by name, category, or author</p>
+    </div>
+
+    <!-- Search Form -->
+    <div class="search-form-container">
+        <form method="GET" class="search-form">
+            <div class="search-input-group">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search by recipe name, description, or ingredients..." class="search-input">
+                <button type="submit" class="search-btn">🔍 Search</button>
+            </div>
+
+            <div class="search-filters">
+                <div class="filter-group">
+                    <label for="category">Category:</label>
+                    <select name="category" id="category" class="filter-select">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.name }}" {% if selected_category == cat.name %}selected{% endif %}>
+                            {{ cat.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="author">Author:</label>
+                    <select name="author" id="author" class="filter-select">
+                        <option value="">All Authors</option>
+                        {% for auth in authors %}
+                        <option value="{{ auth.name }}" {% if selected_author == auth.name %}selected{% endif %}>
+                            {{ auth.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="sort">Sort by:</label>
+                    <select name="sort" id="sort" class="filter-select">
+                        <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name</option>
+                        <option value="author" {% if sort_by == 'author' %}selected{% endif %}>Author</option>
+                        <option value="cook_time" {% if sort_by == 'cook_time' %}selected{% endif %}>Cook Time</option>
+                        <option value="preparation_time" {% if sort_by == 'preparation_time' %}selected{% endif %}>Prep Time</option>
+                        <option value="created_date" {% if sort_by == 'created_date' %}selected{% endif %}>Date</option>
+                    </select>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Search Results -->
+    <div class="search-results">
+        {% if query or selected_category or selected_author %}
+            <div class="results-header">
+                <h2>Search Results</h2>
+                <p class="results-count">{{ recipes|length }} recipe(s) found</p>
+            </div>
+
+            {% if recipes %}
+                <div class="recipes-grid">
+                    {% for recipe in recipes %}
+                    <div class="recipe-card">
+                        <div class="recipe-card-image">
+                            {% if recipe.images and recipe.images|length > 0 %}
+                                {% if recipe.images[0] %}
+                                <img src="{{ recipe.images[0] }}" alt="{{ recipe.name }}" class="recipe-card-img">
+                                {% else %}
+                                <div class="recipe-image-placeholder">
+                                    <span class="image-icon">🍽️</span>
+                                </div>
+                                {% endif %}
+                            {% else %}
+                            <div class="recipe-image-placeholder">
+                                <span class="image-icon">🍽️</span>
+                            </div>
+                            {% endif %}
+
+                            {% if recipe.category %}
+                            <span class="recipe-category">{{ recipe.category.name }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="recipe-card-content">
+                            <h3><a href="{{ url_for('recipes.detail', recipe_id=recipe.id) }}">{{ recipe.name }}</a></h3>
+                            <p class="recipe-author">by {{ recipe.author.name }}</p>
+                            <p class="recipe-description">{{ recipe.description[:100] }}{% if recipe.description|length > 100 %}...{% endif %}</p>
+
+                            <div class="recipe-card-meta">
+                                <span class="meta-item">⏱️ {{ recipe.preparation_time }}min prep</span>
+                                <span class="meta-item">🔥 {{ recipe.cook_time }}min cook</span>
+                                {% if recipe.rating %}
+                                <span class="meta-item">⭐ {{ recipe.rating }}/5</span>
+                                {% endif %}
+                            </div>
+
+                            {% if current_user.is_authenticated %}
+                            <div class="recipe-card-actions">
+                                {% if recipe.is_favourited %}
+                                <form method="POST" action="{{ url_for('favorite.remove_favorite', recipe_id=recipe.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-small btn-danger">❤️ Remove</button>
+                                </form>
+                                {% else %}
+                                <form method="POST" action="{{ url_for('favorite.add_favorite', recipe_id=recipe.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-small btn-outline">🤍 Add to Favorites</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-results">
+                    <div class="no-results-content">
+                        <span class="no-results-icon">🔍</span>
+                        <h3>No recipes found</h3>
+                        <p>Try adjusting your search criteria or browse all recipes.</p>
+                        <a href="{{ url_for('browse.browse') }}" class="btn btn-primary">Browse All Recipes</a>
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="search-prompt">
+                <div class="search-prompt-content">
+                    <span class="search-prompt-icon">🔍</span>
+                    <h3>Start Your Search</h3>
+                    <p>Enter a recipe name, ingredient, or use the filters above to find your perfect recipe.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

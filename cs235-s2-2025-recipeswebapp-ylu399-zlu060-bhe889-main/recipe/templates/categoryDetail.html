@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }} - Recipe Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb-nav">
+        <a href="{{ url_for('home.home') }}">Home</a>
+        <span class="breadcrumb-separator">/</span>
+        <a href="{{ url_for('categories.list_categories') }}">Categories</a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">{{ category.name }}</span>
+    </nav>
+
+    <div class="category-header">
+        <h1>{{ category.name }}</h1>
+        <p class="category-description">{{ category.recipes|length }} recipes in this category</p>
+    </div>
+
+    {% if category.recipes %}
+    <div class="recipes-grid">
+        {% for recipe in category.recipes %}
+        <article class="recipe-card">
+            <div class="recipe-card-image">
+                {% if recipe.images and recipe.images|length > 0 %}
+                    {% if recipe.images[0] %}
+                    <img src="{{ recipe.images[0] }}" alt="{{ recipe.name }}" class="recipe-card-img">
+                    {% else %}
+                    <div class="recipe-image-placeholder">
+                        <span class="image-icon">🍽️</span>
+                    </div>
+                    {% endif %}
+                {% else %}
+                <div class="recipe-image-placeholder">
+                    <span class="image-icon">🍽️</span>
+                </div>
+                {% endif %}
+                <span class="recipe-category">{{ category.name }}</span>
+            </div>
+            <div class="recipe-card-content">
+                <h3><a href="{{ url_for('recipes.detail', recipe_id=recipe.id) }}">{{ recipe.name }}</a></h3>
+                <p class="recipe-author">by {{ recipe.author.name }}</p>
+                {% if recipe.description %}
+                <p class="recipe-description">{{ recipe.description[:100] }}{% if recipe.description|length > 100 %}...{% endif %}</p>
+                {% endif %}
+                <div class="recipe-card-meta">
+                    <span class="meta-item">⏱️ {{ recipe.cook_time + recipe.preparation_time }} min</span>
+                    {% if recipe.nutrition %}
+                    <span class="meta-item">🔥 {{ recipe.nutrition.calories|round(0) }} cal</span>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-recipes">
+        <div class="no-recipes-content">
+            <span class="no-recipes-icon">🍳</span>
+            <h3>No recipes in this category yet</h3>
+            <p>Be the first to add a recipe to this category!</p>
+            <a href="{{ url_for('browse.browse') }}" class="btn btn-primary">Browse All Recipes</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="recipe-actions">
+        <a href="{{ url_for('categories.list_categories') }}" class="btn btn-secondary">Back to Categories</a>
+        <a href="{{ url_for('browse.browse') }}" class="btn btn-primary">Browse All Recipes</a>
+    </div>
+</div>
+{% endblock %}

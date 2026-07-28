@@ -1,0 +1,187 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home - Recipe Portal{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero">
+    <div class="hero-content">
+        <div class="hero-text">
+            <h1 class="hero-title">Discover Amazing Recipes</h1>
+            <p class="hero-subtitle">Explore thousands of delicious recipes from talented chefs around the world. Find your next favorite dish today!</p>
+            <p class="hero-subtitle">UPI: bhe889 | UPI: zlu060 | UPI: ylu399</p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('browse.browse') }}" class="btn btn-primary">Browse Recipes</a>
+                <a href="{{ url_for('search.search') }}" class="btn btn-secondary">Search Recipes</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <div class="hero-placeholder">
+                <span class="hero-icon">🍽️</span>
+                <p>Delicious recipes await!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Stats Section -->
+    {% if stats %}
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number">{{ stats.total_recipes }}</div>
+                <div class="stat-label">Total Recipes</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ stats.total_authors }}</div>
+                <div class="stat-label">Chefs</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ stats.total_categories }}</div>
+                <div class="stat-label">Categories</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ "%.1f"|format(stats.avg_rating) }}</div>
+                <div class="stat-label">Avg Rating</div>
+            </div>
+        </div>
+    </section>
+</div>
+    {% endif %}
+
+<div class="container">
+    <!-- Featured Recipes -->
+    {% if featured %}
+    <section class="featured-recipes">
+        <div class="section-header">
+            <h2>Featured Recipes</h2>
+            <p>Handpicked recipes from our community</p>
+        </div>
+        <div class="recipes-grid">
+            {% for recipe in featured %}
+            <div class="recipe-card">
+                <div class="recipe-card-image">
+                    {% if recipe.images and recipe.images|length > 0 %}
+                        {% if recipe.images[0] %}
+                        <img src="{{ recipe.images[0] }}" alt="{{ recipe.name }}" class="recipe-card-img">
+                        {% else %}
+                        <div class="recipe-image-placeholder">
+                            <span class="image-icon">🍽️</span>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                    <div class="recipe-image-placeholder">
+                        <span class="image-icon">🍽️</span>
+                    </div>
+                    {% endif %}
+                    {% if recipe.category %}
+                    <span class="recipe-category">{{ recipe.category.name }}</span>
+                    {% endif %}
+                </div>
+                <div class="recipe-card-content">
+                    <h3><a href="{{ url_for('recipes.detail', recipe_id=recipe.id) }}">{{ recipe.name }}</a></h3>
+                    <p class="recipe-author">by {{ recipe.author.name }}</p>
+                    {% if recipe.description %}
+                    <p class="recipe-description">{{ recipe.description[:100] }}{% if recipe.description|length > 100 %}...{% endif %}</p>
+                    {% endif %}
+                    <div class="recipe-card-meta">
+                        <span class="meta-item">⏱️ {{ recipe.cook_time + recipe.preparation_time }} min</span>
+                        {% if recipe.nutrition %}
+                        <span class="meta-item">🔥 {{ recipe.nutrition.calories|round(0) }} cal</span>
+                        {% endif %}
+                        {% if recipe.rating %}
+                        <span class="meta-item">⭐ {{ recipe.rating }}/5</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Recipe of the Day -->
+    {% if recipe_of_day %}
+    <section class="recipe-of-day">
+        <div class="section-header">
+            <h2>Recipe of the Day</h2>
+            <p>Today's featured recipe</p>
+        </div>
+        <div class="recipe-of-day-card">
+            <div class="recipe-of-day-content">
+                <div class="recipe-of-day-info">
+                    <h3><a href="{{ url_for('recipes.detail', recipe_id=recipe_of_day.id) }}">{{ recipe_of_day.name }}</a></h3>
+                    <p class="recipe-author">by {{ recipe_of_day.author.name }}</p>
+                    {% if recipe_of_day.description %}
+                    <p class="recipe-description">{{ recipe_of_day.description[:200] }}{% if recipe_of_day.description|length > 200 %}...{% endif %}</p>
+                    {% endif %}
+                    <div class="recipe-meta">
+                        <span class="meta-item">⏱️ {{ recipe_of_day.cook_time + recipe_of_day.preparation_time }} min</span>
+                        {% if recipe_of_day.nutrition %}
+                        <span class="meta-item">🔥 {{ recipe_of_day.nutrition.calories|round(0) }} cal</span>
+                        {% endif %}
+                        {% if recipe_of_day.rating %}
+                        <span class="meta-item">⭐ {{ recipe_of_day.rating }}/5</span>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('recipes.detail', recipe_id=recipe_of_day.id) }}" class="btn btn-primary">View Recipe</a>
+                </div>
+                <div class="recipe-of-day-image">
+                    {% if recipe_of_day.images and recipe_of_day.images|length > 0 %}
+                        {% if recipe_of_day.images[0] %}
+                        <img src="{{ recipe_of_day.images[0] }}" alt="{{ recipe_of_day.name }}" class="recipe-of-day-img">
+                        {% else %}
+                        <div class="recipe-image-placeholder">
+                            <span class="image-icon">🍽️</span>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                    <div class="recipe-image-placeholder">
+                        <span class="image-icon">🍽️</span>
+                    </div>
+                    {% endif %}
+                    {% if recipe_of_day.category %}
+                    <span class="recipe-category">{{ recipe_of_day.category.name }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Categories -->
+    {% if categories %}
+    <section class="quick-categories">
+        <div class="section-header">
+            <h2>Popular Categories</h2>
+            <p>Explore recipes by category</p>
+        </div>
+        <div class="categories-grid">
+            {% for category in categories %}
+            <a href="{{ url_for('categories.category_detail', category_name=category.name) }}" class="category-card">
+                <div class="category-icon">🍽️</div>
+                <h3>{{ category.name }}</h3>
+                <p>{{ category.recipes|length }} recipes</p>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Call to Action -->
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2>Ready to Start Cooking?</h2>
+            <p>Join thousands of food lovers and discover your next favorite recipe</p>
+            <div class="cta-buttons">
+                <a href="{{ url_for('browse.browse') }}" class="btn btn-primary">Browse All Recipes</a>
+                <a href="{{ url_for('search.search') }}" class="btn btn-outline">Search Recipes</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+
+{% endblock %}

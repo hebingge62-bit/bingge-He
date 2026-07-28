@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}My Favorites - Recipe Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb-nav">
+        <a href="{{ url_for('home.home') }}">Home</a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">My Favorites</span>
+    </nav>
+
+    <div class="page-header">
+        <h1>My Favorites</h1>
+        <p class="hero-subtitle">Your saved recipes</p>
+    </div>
+
+    {% if favorites %}
+        <div class="favorites-grid">
+            {% for recipe in favorites %}
+            <div class="recipe-card">
+                <div class="recipe-card-image">
+                    {% if recipe.images and recipe.images|length > 0 %}
+                        {% if recipe.images[0] %}
+                        <img src="{{ recipe.images[0] }}" alt="{{ recipe.name }}" class="recipe-card-img">
+                        {% else %}
+                        <div class="recipe-image-placeholder">
+                            <span class="image-icon">🍽️</span>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                    <div class="recipe-image-placeholder">
+                        <span class="image-icon">🍽️</span>
+                    </div>
+                    {% endif %}
+
+                    {% if recipe.category %}
+                    <span class="recipe-category">{{ recipe.category.name }}</span>
+                    {% endif %}
+
+                    <div class="favorite-indicator">
+                        <span class="favorite-icon">❤️</span>
+                    </div>
+                </div>
+
+                <div class="recipe-card-content">
+                    <h3><a href="{{ url_for('recipes.detail', recipe_id=recipe.id) }}">{{ recipe.name }}</a></h3>
+                    <p class="recipe-author">by {{ recipe.author.name }}</p>
+                    <p class="recipe-description">{{ recipe.description[:100] }}{% if recipe.description|length > 100 %}...{% endif %}</p>
+
+                    <div class="recipe-card-meta">
+                        <span class="meta-item">⏱️ {{ recipe.preparation_time }}min prep</span>
+                        <span class="meta-item">🔥 {{ recipe.cook_time }}min cook</span>
+                        {% if recipe.rating %}
+                        <span class="meta-item">⭐ {{ recipe.rating }}/5</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="recipe-actions">
+                        <a href="{{ url_for('recipes.detail', recipe_id=recipe.id, back_url=url_for('favorite.favorites')) }}" class="btn btn-primary btn-small">View Recipe</a>
+                        <form method="POST" action="{{ url_for('favorite.remove_favorite', recipe_id=recipe.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-danger btn-small" onclick="return confirm('Remove from favorites?')">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+        <div class="pagination-section">
+            <div class="pagination">
+                {% if has_prev %}
+                <a href="{{ url_for('favorite.favorites', page=prev_page) }}" class="pagination-btn">← Previous</a>
+                {% endif %}
+                
+                <span class="pagination-info">Page {{ page }} of {{ total_pages }}</span>
+                
+                {% if has_next %}
+                <a href="{{ url_for('favorite.favorites', page=next_page) }}" class="pagination-btn">Next →</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    {% else %}
+        <div class="no-favorites">
+            <div class="no-favorites-content">
+                <span class="no-favorites-icon">❤️</span>
+                <h3>No favorites yet</h3>
+                <p>Start exploring recipes and add them to your favorites!</p>
+                <a href="{{ url_for('browse.browse') }}" class="btn btn-primary">Browse Recipes</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

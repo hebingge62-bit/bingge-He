@@ -1,0 +1,136 @@
+
+{% extends "base.html" %}
+
+{% block title %}Browse Recipes - Recipe Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb-nav">
+        <a href="{{ url_for('home.home') }}">Home</a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">Browse Recipes</span>
+    </nav>
+
+    <div class="page-header">
+        <h1>Browse Recipes</h1>
+        <p style="color: #e0e4e8">Discover delicious recipes from our collection</p>
+    </div>
+
+    <div class="browse-controls">
+        <div class="sort-controls">
+            <form method="GET" action="{{ url_for('browse.browse') }}" class="sort-form">
+                <label for="sort_by">Sort by:</label>
+                <select name="sort_by" id="sort_by" onchange="this.form.submit()">
+                    <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Recipe Name</option>
+                    <option value="author" {% if sort_by == 'author' %}selected{% endif %}>Author</option>
+                    <option value="cook_time" {% if sort_by == 'cook_time' %}selected{% endif %}>Cook Time</option>
+                    <option value="preparation_time" {% if sort_by == 'preparation_time' %}selected{% endif %}>Prep Time</option>
+                    <option value="created_date" {% if sort_by == 'created_date' %}selected{% endif %}>Date Created</option>
+                </select>
+                
+                <label for="sort_order">Order:</label>
+                <select name="sort_order" id="sort_order" onchange="this.form.submit()">
+                    <option value="asc" {% if sort_order == 'asc' %}selected{% endif %}>Ascending</option>
+                    <option value="desc" {% if sort_order == 'desc' %}selected{% endif %}>Descending</option>
+                </select>
+                
+                {% if request.args.get('page') %}
+                <input type="hidden" name="page" value="{{ request.args.get('page') }}">
+                {% endif %}
+            </form>
+        </div>
+        
+        <div class="view-controls">
+            <span class="results-count">{{ total }} recipes found</span>
+        </div>
+    </div>
+
+    {% if items %}
+    <div class="recipes-grid">
+        {% for recipe in items %}
+        <article class="recipe-card">
+            <div class="recipe-card-image">
+                {% if recipe.images and recipe.images|length > 0 %}
+                    {% if recipe.images[0] %}
+                    <img src="{{ recipe.images[0] }}" alt="{{ recipe.name }}" class="recipe-card-img">
+                    {% else %}
+                    <div class="recipe-image-placeholder">
+                        <span class="image-icon">🍽️</span>
+                    </div>
+                    {% endif %}
+                {% else %}
+                <div class="recipe-image-placeholder">
+                    <span class="image-icon">🍽️</span>
+                </div>
+                {% endif %}
+                {% if recipe.category %}
+                <span class="recipe-category">{{ recipe.category.name }}</span>
+                {% endif %}
+            </div>
+            <div class="recipe-card-content">
+                <h3><a href="{{ url_for('recipes.detail', recipe_id=recipe.id) }}">{{ recipe.name }}</a></h3>
+                <p class="recipe-author">by {{ recipe.author.name }}</p>
+                {% if recipe.description %}
+                <p class="recipe-description">{{ recipe.description[:100] }}{% if recipe.description|length > 100 %}...{% endif %}</p>
+                {% endif %}
+                <div class="recipe-card-meta">
+                    <span class="meta-item">⏱️ {{ recipe.cook_time + recipe.preparation_time }} min</span>
+                    {% if recipe.nutrition %}
+                    <span class="meta-item">🔥 {{ recipe.nutrition.calories|round(0) }} cal</span>
+                    {% endif %}
+                </div>
+                {% if current_user.is_authenticated %}
+                <div class="recipe-card-actions">
+                    {% if recipe.is_favourited %}
+                    <form method="POST" action="{{ url_for('favorite.remove_favorite', recipe_id=recipe.id) }}" style="display: inline;">
+                        <button type="submit" class="btn btn-small btn-danger">❤️ Remove</button>
+                    </form>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('favorite.add_favorite', recipe_id=recipe.id) }}" style="display: inline;">
+                        <button type="submit" class="btn btn-small btn-outline">🤍 Add to Favorites</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    {% if pages > 1 %}
+    <div class="pagination">
+        {% if has_prev %}
+        <a href="{{ url_for('browse.browse', page=prev_page, sort_by=sort_by, sort_order=sort_order) }}" class="pagination-link">&laquo; Previous</a>
+        {% endif %}
+        
+        <div class="pagination-pages">
+            {% for p in range(1, pages + 1) %}
+            {% if p == page %}
+            <span class="pagination-current">{{ p }}</span>
+            {% elif p <= 3 or p > pages - 3 or (p >= page - 1 and p <= page + 1) %}
+            <a href="{{ url_for('browse.browse', page=p, sort_by=sort_by, sort_order=sort_order) }}" class="pagination-link">{{ p }}</a>
+            {% elif p == 4 and page > 5 %}
+            <span class="pagination-ellipsis">...</span>
+            {% elif p == pages - 3 and page < pages - 4 %}
+            <span class="pagination-ellipsis">...</span>
+            {% endif %}
+            {% endfor %}
+        </div>
+        
+        {% if has_next %}
+        <a href="{{ url_for('browse.browse', page=next_page, sort_by=sort_by, sort_order=sort_order) }}" class="pagination-link">Next &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="no-recipes">
+        <div class="no-recipes-content">
+            <span class="no-recipes-icon">🍳</span>
+            <h3>No recipes found</h3>
+            <p>Try adjusting your search criteria or browse our categories.</p>
+            <a href="{{ url_for('categories.list_categories') }}" class="btn btn-primary">Browse Categories</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

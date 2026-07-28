@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Recipe Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="{{ url_for('home.home') }}" class="nav-logo">🍽️ Recipe Portal</a>
+
+                <!-- Main Navigation Menu -->
+                <ul class="nav-menu">
+                    <li><a href="{{ url_for('home.home') }}">Home</a></li>
+                    <li><a href="{{ url_for('browse.browse') }}">Browse</a></li>
+                    <li><a href="{{ url_for('search.search') }}">Search</a></li>
+                    <li><a href="{{ url_for('categories.list_categories') }}">Categories</a></li>
+                    {% if current_user.is_authenticated %}
+                    <li><a href="{{ url_for('favorite.favorites') }}">Favorites</a></li>
+                    {% endif %}
+                </ul>
+
+                <!-- User Authentication Menu (Right Side) -->
+                <div class="nav-auth">
+                    {% if current_user.is_authenticated %}
+                    <div class="user-menu">
+                        <span class="user-greeting">Welcome, {{ current_user.username }}!</span>
+                        <a href="{{ url_for('auth.logout') }}" class="auth-btn logout-btn">Logout</a>
+                    </div>
+                    {% else %}
+                    <div class="auth-buttons">
+                        <a href="{{ url_for('auth.login') }}" class="auth-btn login-btn">Login</a>
+                        <a href="{{ url_for('auth.register') }}" class="auth-btn register-btn">Register</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash-message {{ category }}" data-auto-hide="true">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <script>
+        // Auto-hide flash messages with click to dismiss
+        document.addEventListener('DOMContentLoaded', function() {
+            const flashMessages = document.querySelectorAll('.flash-message[data-auto-hide="true"]');
+
+            flashMessages.forEach(function(message) {
+                let timeout;
+
+                // Set different timeout based on message type
+                let autoHideTime = 3000; // Default 3 seconds
+
+                if (message.classList.contains('error')) {
+                    autoHideTime = 5000; // Error messages stay longer (5 seconds)
+                } else if (message.classList.contains('success')) {
+                    autoHideTime = 2000; // Success messages disappear faster (2 seconds)
+                } else if (message.classList.contains('info')) {
+                    autoHideTime = 3000; // Info messages (3 seconds)
+                }
+
+                // Auto-hide functionality
+                function hideMessage() {
+                    message.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(function() {
+                        message.remove();
+                    }, 300);
+                }
+
+                // Set auto-hide timeout
+                timeout = setTimeout(hideMessage, autoHideTime);
+
+                // Click to dismiss functionality
+                message.addEventListener('click', function() {
+                    clearTimeout(timeout);
+                    hideMessage();
+                });
+
+                // Add close button
+                const closeBtn = document.createElement('span');
+                closeBtn.innerHTML = '×';
+                closeBtn.style.cssText = `
+                    position: absolute;
+                    top: 5px;
+                    right: 8px;
+                    font-size: 18px;
+                    font-weight: bold;
+                    cursor: pointer;
+                    opacity: 0.7;
+                    transition: opacity 0.2s ease;
+                `;
+                closeBtn.addEventListener('mouseenter', function() {
+                    this.style.opacity = '1';
+                });
+                closeBtn.addEventListener('mouseleave', function() {
+                    this.style.opacity = '0.7';
+                });
+                closeBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    clearTimeout(timeout);
+                    hideMessage();
+                });
+                message.appendChild(closeBtn);
+            });
+        });
+    </script>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2025 CS235 Recipe Portal. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

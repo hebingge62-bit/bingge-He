@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Recipe Description</title>
+    <link
+      rel="stylesheet" href="../static/css/main.css"
+    />
+    <style>
+        /* Image gallery styles */
+        .recipe-images-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .recipe-image-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .recipe-image-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .recipe-gallery-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .recipe-image-item:hover .recipe-gallery-image {
+            transform: scale(1.05);
+        }
+
+        /* Image modal styles */
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(5px);
+        }
+
+        .image-modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .image-modal-close {
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            cursor: pointer;
+            z-index: 2001;
+            transition: color 0.3s ease;
+        }
+
+        .image-modal-close:hover,
+        .image-modal-close:focus {
+            color: #bbb;
+            text-decoration: none;
+        }
+
+        .image-modal-caption {
+            margin: auto;
+            display: block;
+            width: 80%;
+            max-width: 700px;
+            text-align: center;
+            color: white;
+            padding: 10px 0;
+            height: 150px;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .recipe-images-gallery {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 12px;
+            }
+
+            .recipe-gallery-image {
+                height: 150px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .recipe-images-gallery {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .recipe-gallery-image {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+      <header id="header">
+              <h1>CS235 Recipe Portal</h1>
+              <div class="copyright">&copy; bhe889 | zlu060 | ylu399</div>
+            </header>
+            <div id="container">
+              <main id="main">
+                <div class="description">
+                  <br>
+                    <h2>{{ recipe.name  }}</h2>
+                     <p><i>Author:</i> {{ recipe.author.name }} </p>
+                    <p><i>About:</i> {{ recipe.description }} </p>
+
+                    <!-- Image Gallery Section -->
+                    {% if recipe.images and recipe.images|length > 0 %}
+                    <p><i>Recipe Images:</i></p>
+                    <div class="recipe-images-gallery">
+                        {% for image_url in recipe.images %}
+                            {% if image_url and image_url.strip() %}
+                            <div class="recipe-image-item">
+                                <img src="{{ image_url }}" alt="{{ recipe.name }} - Image {{ loop.index }}" class="recipe-gallery-image" onclick="openImageModal('{{ image_url }}', '{{ recipe.name }}')">
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                </div>
+              </main>
+            </div>
+
+<!-- Image Modal -->
+<div id="imageModal" class="image-modal">
+    <span class="image-modal-close" onclick="closeImageModal()">&times;</span>
+    <img id="modalImage" class="image-modal-content">
+    <div id="modalCaption" class="image-modal-caption"></div>
+</div>
+
+<script>
+// Image modal functionality
+function openImageModal(imageUrl, recipeName) {
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImage');
+    const captionText = document.getElementById('modalCaption');
+
+    modal.style.display = "block";
+    modalImg.src = imageUrl;
+    captionText.innerHTML = recipeName;
+}
+
+function closeImageModal() {
+    document.getElementById('imageModal').style.display = "none";
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('imageModal');
+    if (event.target == modal) {
+        modal.style.display = "none";
+    }
+}
+
+// Close modal with ESC key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeImageModal();
+    }
+});
+</script>
+
+</body>
+</html>
